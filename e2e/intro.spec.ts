@@ -13,7 +13,7 @@ test.beforeAll(async ({}, info) => {
   const port = 3260 + info.workerIndex;
   base = `http://127.0.0.1:${port}`;
   server = spawn('node', ['dist/server/index.js'], {
-    env: { ...process.env, PORT: String(port), HOST: '127.0.0.1', NODE_ENV: 'production', SITE_URL: base, DATA_DIR: `test-results/data-intro-${port}`, DATABASE_URL: 'memory://', SEED: 'sample', PRELOADER: 'on' },
+    env: { ...process.env, PORT: String(port), HOST: '127.0.0.1', NODE_ENV: 'production', SITE_URL: base, DATA_DIR: `test-results/data-intro-${port}`, DATABASE_URL: 'memory://', SEED: 'sample', SAMPLE_COVERS: 'off', PRELOADER: 'on' },
     stdio: 'ignore',
   });
   for (let i = 0; i < 100; i++) {

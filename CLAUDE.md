@@ -228,6 +228,8 @@ Board: https://claude.ai/artifact/JxLVX6BbRNJbHrZDXka4RS (Main = Work page · Ca
 
 - One upload → AVIF and WebP at 320 · 640 · 960 · 1280 · 1920 · 2560 (never upscaled) in `DATA_DIR/media/<hash>/` served at `/media/` with a one-year immutable cache. The original goes to `DATA_DIR/originals/` and is never served. Variants are rotated upright and carry no camera or GPS data.
 - Render with `picture(media, { lang, sizes })`. Always give a real `sizes`. `priority: true` only above the fold. Alt text comes from the media row per language · pass `alt: ''` when nearby text already names the thing.
+- Sample covers (phase 17i · `src/server/media/sample-covers.ts` · files in `src/covers/` · copied to `dist/covers`): the seven sample projects on the board have photos made for invented brands. They are added in the background after an empty database was filled with `SEED=sample` (a minute on a small machine · the drawings show until then · `SAMPLE_COVERS=off` skips it: `e2e/intro.spec.ts`) or with `npm run media -- samples`. Unit tests and `SEED=demo` keep the drawings. A project that has a cover keeps it. Never use generated pictures for a real client's work · a portrait in `people` or a quote.
+- A cover is cropped by its frame, so its `sizes` is the width it is drawn at after the crop (`coverSizes` in `pages/home/board.ts`) · not the frame's width: a wide photo in a tall frame looked soft.
 - Until the panel exists: `npm run media -- cover <project no> <file> --alt-tr "…" --alt-en "…"` (or `node dist/server/cli.js media …` in the container).
 - Loops (motion work · `src/server/media/video.ts`): delivered ready made (MP4 H.264 · optional WebM · a poster) · the server checks them (no ffmpeg in the container) and serves `/media/<key>/loop.mp4|webm` with range requests. `npm run media -- loop <project no> <file.mp4> --webm <file> --poster <image> --alt-tr "…" --alt-en "…"`. Export settings: `docs/GORSELLER.md`. `loopVideo()` renders a muted `<video>` that never autoplays from markup: `src/client/lib/loops.ts` plays it while it is on screen and wanted · reduced motion waits for a tap. The Motion reel and the homepage motion frame use them. `SEED=demo` gives one motion project the demo loop from `test/fixtures/loop`.
 
@@ -254,6 +256,7 @@ Board: https://claude.ai/artifact/JxLVX6BbRNJbHrZDXka4RS (Main = Work page · Ca
 | `npm run db:generate` | write a migration after a schema change |
 | `npm run db:migrate` · `npm run db:seed` | apply migrations · load the sample content |
 | `npm run media -- add\|cover\|list` | run images through the pipeline |
+| `npm run media -- samples` | the sample projects' cover photos (keeps covers that are there) |
 | `npm run bookings` | the next calls booked on Start |
 | `npm run mail -- test <address>\|outbox\|retry` | check the mail settings · see or resend the outbox |
 | `npm run panel -- password\|totp off\|signout` | set the panel password · turn two-step off · sign every browser out |
