@@ -23,6 +23,7 @@ import { seedIfEmpty } from './db/seed';
 import { isLang, LANGS, negotiate, translator, type Lang } from './i18n';
 import { documentHtml } from './layout/document';
 import { addDemoCover, addDemoLoop } from './media/demo';
+import { addSampleCovers } from './media/sample-covers';
 import { mediaDirs } from './media/ingest';
 import { createMailer, Postman, type Mailer } from './mail';
 import { getUser, setPassword } from './panel/auth';
@@ -63,15 +64,16 @@ declare module 'fastify' {
  * Brings the database up to date and fills an empty one (SEED). Runs on every boot:
  * migrations that already ran are skipped · seeding never touches existing content.
  */
-export async function prepareDatabase(database: Database, config: Config): Promise<void> {
+export async function prepareDatabase(database: Database, config: Config): Promise<{ fresh: boolean }> {
   await database.migrate();
   if (config.PANEL_PASSWORD && !(await getUser(database.db))) await setPassword(database.db, config.PANEL_PASSWORD);
-  if (config.SEED === 'none') return;
-  await seedIfEmpty(database.db);
+  if (config.SEED === 'none') return { fresh: false };
+  const fresh = await seedIfEmpty(database.db);
   if (config.SEED === 'demo') {
     await addDemoCover(database.db, mediaDirs(config.DATA_DIR));
     await addDemoLoop(database.db, mediaDirs(config.DATA_DIR));
   }
+  return { fresh };
 }
 
 export const LANG_COOKIE = 'lang';
@@ -91,7 +93,22 @@ export async function buildApp({ config, now = () => new Date(), database, maile
   if (owned) {
     app.log.info({ db: safeUrl(config.DATABASE_URL) }, 'database');
     app.addHook('onClose', () => dbh.close());
-    await prepareDatabase(dbh, config);
+    const { fresh } = await prepareDatabase(dbh, config);
+    // The sample projects' cover photos. Seven photos in every width take a small machine about a
+    // minute, so the site opens first with the drawings and the photos replace them one by one.
+    if (fresh && config.SEED === 'sample' && config.SAMPLE_COVERS === 'on' && config.NODE_ENV !== 'test') {
+      const stop = new AbortController();
+      let work: Promise<unknown> = Promise.resolve();
+      app.addHook('onListen', async () => {
+        work = addSampleCovers(dbh.db, mediaDirs(config.DATA_DIR), { signal: stop.signal })
+          .then((done) => app.log.info({ projects: done }, 'sample covers'))
+          .catch((err: unknown) => app.log.error({ err }, 'sample covers'));
+      });
+      app.addHook('preClose', async () => {
+        stop.abort();
+        await work;
+      });
+    }
   }
   const db = dbh.db;
   app.decorate('db', db);

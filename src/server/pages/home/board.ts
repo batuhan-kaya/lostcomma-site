@@ -8,8 +8,20 @@ import { BOARD_ART } from './art';
 /** Frame 7 is always the Lab. Frames 0–6 belong to projects (projects.board_slot). */
 export const LAB_FRAME = 7;
 
-/** Frames are at most 540 px wide · the opened frame is 600 px · on a phone it fills the screen. */
-const SIZES = '(max-width: 760px) 92vw, 600px';
+/** The tallest frame on the board (slot 2) and the opened frame (600 px wide · 3:2 · on a phone it fills the screen). */
+const TALLEST = 440;
+const OPENED = 600;
+
+/**
+ * How wide a cover is really drawn. Every frame crops it (`object-fit: cover`), so in a tall frame a wide
+ * photo is drawn as wide as the frame's height asks for · wider than the frame. Told only the frame's
+ * width the browser picked a file that is too small and the crop looked soft.
+ */
+export function coverSizes(cover: { width: number; height: number }): string {
+  const ratio = cover.width / cover.height;
+  const px = Math.round(Math.max(OPENED, (OPENED / 1.5) * ratio, TALLEST * ratio));
+  return `(max-width: 760px) ${Math.round(92 * Math.max(1, ratio / 1.5))}vw, ${px}px`;
+}
 
 interface Frame {
   slot: number;
@@ -30,7 +42,7 @@ function frames(ctx: Ctx, projects: BoardProject[]): Frame[] {
       no: `No. ${p.number}`,
       name: p.name,
       what: `${p.kind} · ${p.year}`,
-      art: p.cover ? picture(p.cover, { lang: ctx.lang, sizes: SIZES, alt: '' }) : (BOARD_ART[p.art ?? ''] ?? html`<span class="ar ar-none"></span>`),
+      art: p.cover ? picture(p.cover, { lang: ctx.lang, sizes: coverSizes(p.cover), alt: '' }) : (BOARD_ART[p.art ?? ''] ?? html`<span class="ar ar-none"></span>`),
     })),
     { slot: LAB_FRAME, href: href(ctx.lang, 'lab'), no: 'Lab', name: lab.name, what: lab.what, art: BOARD_ART.lab! },
   ];
