@@ -164,12 +164,13 @@
  * and says the right ones when the text changes. A text from the panel (data-fit) is measured by the
  * script. A phone gives every piece of a line (.mp) its own line and size (the 640 rules below).
  * A line's box is its letters from the top of the l to the foot of the g (1.015 em): margins are the gaps.
- * locl is off: Anybody's Turkish i loses half its dot once it is set wide.
+ * locl is off: Anybody's Turkish i loses half its dot once it is set wide. geometricPrecision: older
+ * Chromes on Linux round every letter to whole pixels · a line would miss the edge by a few of them.
  */
 .mf { --ring: var(--lime); position: relative; overflow: clip; background: var(--ink); color: var(--milk); }
 .mf .wrap { padding: 120px var(--gut) 84px; }
 .mf .kick { color: var(--dim); font-weight: inherit; }
-.mtx { --ls: -.03em; container-type: inline-size; margin: 52px 0 0; font-family: var(--display); font-feature-settings: 'locl' 0; }
+.mtx { --ls: -.03em; container-type: inline-size; margin: 52px 0 0; font-family: var(--display); font-feature-settings: 'locl' 0; text-rendering: geometricPrecision; }
 .ml { display: block; white-space: nowrap; margin: 1.1cqi 0 0 calc(var(--lsb) * -1em); font-size: calc(var(--fs) * 1cqi); font-variation-settings: 'wdth' var(--wd), 'wght' var(--wg); letter-spacing: var(--ls); line-height: 1.015; transform-origin: calc(var(--lsb) * 1em) 50%; }
 .mtx .m1 { --wd: 100; --wg: 300; margin-top: 0; }
 .mtx .m2 { --wd: 96; --wg: 420; }
