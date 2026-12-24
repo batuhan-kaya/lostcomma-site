@@ -25,11 +25,6 @@ for (const lang of ['tr', 'en'] as const) {
       expect(doc).toMatch(/data-sec="prc"[^>]*data-host="code"/);
     });
 
-    it('renders the finished manifesto edit for readers without JS', () => {
-      const first = HOME[lang].manifesto.find((s) => typeof s !== 'string');
-      expect(first && typeof first !== 'string' ? doc.includes(`>${first.ins}</ins>`) : false).toBe(true);
-    });
-
     it('hands the client its data as a JSON block', () => {
       const m = doc.match(/<script type="application\/json" id="page-data">([\s\S]*?)<\/script>/);
       expect(m).not.toBeNull();
@@ -198,8 +193,7 @@ describe('content', () => {
   it('both languages have the same shape', () => {
     const shape = (l: 'tr' | 'en') => ({
       words: HOME[l].words.length,
-      changes: HOME[l].manifesto.filter((s) => typeof s !== 'string').map((s) => (typeof s === 'string' ? '' : s.who)),
-      comments: HOME[l].comments.map((c) => c.who),
+      manifesto: HOME[l].manifesto.length,
       services: HOME[l].services.length,
       steps: HOME[l].steps.length,
       ideas: HOME[l].sentence.ideas.length,

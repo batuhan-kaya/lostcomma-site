@@ -145,6 +145,12 @@ function copyImages() {
   }
 }
 
+/** The sample projects' cover photos (src/server/media/sample-covers.ts): the server reads them · never served as they are. */
+function copyCovers() {
+  const src = join(root, 'src/covers');
+  if (existsSync(src)) cpSync(src, join(dist, 'covers'), { recursive: true });
+}
+
 /**
  * Brotli and gzip copies of every text asset next to it (`x.css.br` · `x.css.gz`): the server sends
  * the smallest one the browser takes without compressing on every request (app.ts · preCompressed).
@@ -170,6 +176,7 @@ async function buildOnce() {
   mkdirSync(assetsDir, { recursive: true });
   copyPublic();
   copyImages();
+  copyCovers();
 
   const [tr, en, css] = await Promise.all([
     esbuild.build(jsOptions('tr')),
@@ -213,6 +220,7 @@ async function buildWatch() {
   mkdirSync(assetsDir, { recursive: true });
   copyPublic();
   copyImages();
+  copyCovers();
   const onEnd = (record: (m: esbuild.Metafile) => void): esbuild.Plugin => ({
     name: 'manifest',
     setup(b) {

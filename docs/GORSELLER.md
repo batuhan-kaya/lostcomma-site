@@ -15,16 +15,20 @@ Görsel hattı 3. aşamada kuruldu: her görsel sunucuda AVIF ve WebP'ye çevril
 
 Durum sütunu: **Hazır** = yer görsel almaya hazır · görsel gelene kadar çizim duruyor · **CSS** = şu an kodla çizilmiş bir illüstrasyon duruyor ve görseli alacak kod henüz yok · **Boş** = henüz yer tutucu · **Gerekmez** = kodla yapılan ve öyle kalacak bir şey.
 
+## Üretilen görseller (17i)
+
+A1 · A3 · A4'teki 20 görsel yapay zekâ ile (GPT · Batuhan'ın ChatGPT hesabı) kurgusal markalar için üretildi. Kurallar: tek gerçek nesne · tek güçlü renk · sol üstten gelen sert ve net ışık · yan boşluklar kırpma için temiz · görünen yazıda virgül yok. Pocket kapağındaki ekran sitedeki uygulamanın kendisi. **Gerçek müşteri işi · ekip portresi (E1) ve müşteri alıntısı için yapay görsel kullanılmaz.**
+
 Panodaki çerçevelerin şekli farklı (yatay ve dikey). Kapak çerçeveye göre kırpılır ve açılan kartta 3:2 görünür: önemli kısım ortada kalsın.
 
 ## Ana sayfa (2. aşama)
 
 | # | Yer | Ne lazım | Oran · teslim boyutu | Durum |
 |---|---|---|---|---|
-| A1 | Pano · 7 proje kapağı + Lab | Panodaki her proje için bir kapak (ekran görüntüsü · ürün fotoğrafı · afiş) · Lab çerçevesi kodla çizili kalabilir | 520×340 → 1040×680 · 300×400 → 600×800 · 340×440 → 680×880 · 460×300 → 920×600 · 540×340 → 1080×680 · 320×420 → 640×840 · 420×300 → 840×600 | Hazır: kapak eklenen proje görseli gösterir · eklenmeyen çizimini |
-| A2 | Pano · açılan proje kartı | A1 ile aynı kapak (ayrıca gerekmez) | 3:2 · 1200×800 | Hazır |
-| A3 | Hizmetler çerçevesi · Web sitesi (Lodos yelken kulübü) | Beş fotoğraf: `web-hero` (Boğaz'da gün batımında yelkenli · sol taraf sakin) · `web-j70` · `web-laser` · `web-cruiser` (filo kartları) · `web-skipper` (kaptan Defne Arslan portresi) | hero 16:9 en az 2400×1350 · filo 3:2 en az 1500×1000 · portre 1:1 en az 800×800 | Hazır: fotoğraf gelene kadar çizim (Boğaz · tarihi yarımada · köprü · üç tekne) |
-| A4 | Hizmetler çerçevesi · Uygulama (Pocket cüzdan) | Sekiz portre: `app-deniz` (hesap sahibi) · `app-ece` · `app-mert` · `app-zeynep` · `app-can` · `app-ada` · `app-berk` · `app-cem` | 1:1 en az 800×800 · aynı ışık ve arka plan | Hazır: portre gelene kadar renkli daire içinde baş harfler (Elif · Kaan · Nil bilerek baş harfle kalır) |
+| A1 | Pano · 7 proje kapağı + Lab | Panodaki her proje için bir kapak (ekran görüntüsü · ürün fotoğrafı · afiş) · Lab çerçevesi kodla çizili kalabilir | 520×340 → 1040×680 · 300×400 → 600×800 · 340×440 → 680×880 · 460×300 → 920×600 · 540×340 → 1080×680 · 320×420 → 640×840 · 420×300 → 840×600 | **Var** (17i): yedi örnek projenin kapağı `src/covers/` içinde · GPT ile üretildi · 1672×941 · örnek içerikle gelir (`npm run media -- samples`) · gerçek proje gelince panelden kendi kapağıyla değişir · Lab kodla çizili kalır |
+| A2 | Pano · açılan proje kartı | A1 ile aynı kapak (ayrıca gerekmez) | 3:2 · 1200×800 | Var (A1 ile aynı) |
+| A3 | Hizmetler çerçevesi · Web sitesi (Lodos yelken kulübü) | Beş fotoğraf: `web-hero` (Boğaz'da gün batımında yelkenli · sol taraf sakin) · `web-j70` · `web-laser` · `web-cruiser` (filo kartları) · `web-skipper` (kaptan Defne Arslan portresi) | hero 16:9 en az 2400×1350 · filo 3:2 en az 1500×1000 · portre 1:1 en az 800×800 | **Var** (17i): beş fotoğraf GPT ile üretildi · üst gökyüzü menü için koyu · tekne çubuğun üstünde · kurgusal kulüp |
+| A4 | Hizmetler çerçevesi · Uygulama (Pocket cüzdan) | Sekiz portre: `app-deniz` (hesap sahibi) · `app-ece` · `app-mert` · `app-zeynep` · `app-can` · `app-ada` · `app-berk` · `app-cem` | 1:1 en az 800×800 · aynı ışık ve arka plan | **Var** (17i): sekiz portre GPT ile üretildi · aynı ışık ve fon · gerçek kişiler değil |
 | A5 | Hizmetler çerçevesi · Kimlik (Clay) | Marka panosu: işaret · ambalaj · yazı · renk ve baskı (`id-board`) | 1:1 · 1254×1254 geldi | Var: Batuhan'ın gönderdiği pano (16e) · seçim çerçevesi üzerinden geçer |
 | A6 | Hizmetler çerçevesi · Hareket | D5'teki döngülerden en yenisi otomatik oynar (ayrıca gerekmez) | Ortadaki geniş şerit görünür: önemli kısım ortada kalsın | Hazır: döngüsü olan bir hareket projesi yoksa çizim kalır |
 | A7 | Süreç · Katman katman · Yayın kâğıdı | Örnek projenin (fonra · ses ve hareket stüdyosu) canlı ana sayfası (`ly-launch`) · aynı görsel Geliştirme önizlemesinde ve Planla'daki ruh hali kartında da görünür | 16:9 · 1920×1080 geldi · 1280×720 olarak kırpıldı | Var: Batuhan'ın gönderdiği görsel (16h) · alt başlıktaki virgül silindi (marka kuralı) · diğer dört kâğıt çizim |
@@ -35,7 +39,7 @@ Her projenin kapağı tek bir görsel: ana sayfa panosu · İşler önizlemesi �
 
 | # | Yer | Ne lazım | Oran · teslim boyutu | Durum |
 |---|---|---|---|---|
-| C1 | Proje kapağı (her proje) | Projenin en iyi tek görseli | 16:9 ya da daha geniş · en az 2720×1120 | Hazır: kapağı olmayan proje çizimini gösterir |
+| C1 | Proje kapağı (her proje) | Projenin en iyi tek görseli | 16:9 ya da daha geniş · en az 2720×1120 | Örnek projelerin yedisinde var (A1 ile aynı dosya: 1672 px · en az 2720 px isteyen gerçek projeler için yeterli değil) · kalan yedi örnek proje çizimini gösterir |
 | C2 | Vaka · sürüm geçmişi | Her sürüm için bir ekran: eskiz fotoğrafı · tel çerçeve · tasarım · kodlanmış hal · yayın · uygulama | 16:10 · 1800×1125 | Hazır: görseli olmayan sürüm kapağı gösterir (örnek projede çizili site) |
 | C3 | Vaka · detaylar | Yakın plan detaylar (bileşen · ikon · ambalaj · hareket karesi) | Kare ya da 2:1 · 1000×1000 veya 1800×900 | Hazır (görsel karosu) |
 | C4 | Vaka · alıntı ve sonuçlar | Müşteriden bir cümle · gerçek sayılar | Metin | Yer tutucu ([X] · [İsim]) |

@@ -90,18 +90,84 @@ test.describe('homepage · desktop interactions', () => {
     }
   });
 
-  test('manifesto: the team types · reject all and accept all', async ({ page }) => {
+  test('manifesto: one text · every line fills the page · design pulls the last one there · the corner is the visitor’s', async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto('/tr');
+    // Nothing to accept or reject: the section is its name and one text.
+    await expect(page.locator('.mf button, .mf a')).toHaveCount(0);
+    await expect(page.locator('.mf h2')).toHaveText('(02)Manifesto');
+    const big = page.locator('[data-big]');
+    const wide = () => big.evaluate((e) => e.querySelector('.mx')!.getBoundingClientRect().width / e.getBoundingClientRect().width);
+    // It waits small · in the first line's size.
+    expect(await wide()).toBeLessThan(0.4);
+    await toSection(page, 'mf');
+    await big.evaluate((e) => window.scrollTo({ top: e.getBoundingClientRect().bottom + scrollY - innerHeight + 60, behavior: 'instant' }));
+    await expect(big).toHaveClass(/sel/);
+    await expect.poll(wide, { timeout: 12_000 }).toBeGreaterThan(0.98);
+    await expect(page.locator('.cur.c-design.say .bub')).toHaveText('biraz büyüttüm');
+    // Every line: from one edge of the text to the other (the letters · not their boxes).
+    const ends = await page.locator('[data-mtx]').evaluate((t) => {
+      const W = t.getBoundingClientRect();
+      const r = document.createRange();
+      return [...t.querySelectorAll('.ml')].map((l) => {
+        r.selectNodeContents(l.querySelector('.mx') ?? l);
+        const b = r.getBoundingClientRect();
+        const em = parseFloat(getComputedStyle(l).fontSize);
+        return Math.max(Math.abs(b.left - W.left), Math.abs(b.right - W.right)) / em;
+      });
+    });
+    expect(ends).toHaveLength(5);
+    for (const e of ends) expect(e).toBeLessThan(0.09);
+    // Make the big difference small: design does not let it stay so.
+    await expect(big).not.toHaveClass(/sel/, { timeout: 8000 });
+    const grip = (await page.locator('[data-grip]').boundingBox())!;
+    await page.mouse.move(grip.x + 6, grip.y + 6);
+    await page.mouse.down();
+    await page.mouse.move(grip.x - 500, grip.y - 60, { steps: 8 });
+    expect(await wide()).toBeLessThan(0.7);
+    await expect(page.locator('[data-mpx]')).toHaveText(/^· \d+$/);
+    await page.mouse.up();
+    await page.mouse.move(700, 40);
+    await expect.poll(wide, { timeout: 9000 }).toBeGreaterThan(0.98);
+    await expect(page.locator('.cur.c-design.say .bub')).toHaveText('büyük kalsın');
+    expect(errors).toEqual([]);
+  });
+
+  test('manifesto: left half way it finishes by itself · nobody finds it small on the way back', async ({ page }) => {
+    await page.goto('/en');
+    const g = () => page.locator('[data-big]').evaluate((e) => Number(getComputedStyle(e).getPropertyValue('--g')));
+    await page.locator('[data-big]').evaluate((e) => window.scrollTo({ top: e.getBoundingClientRect().top + scrollY - innerHeight + 120, behavior: 'instant' }));
+    await expect.poll(g).toBeLessThan(0.5);
+    await page.waitForTimeout(200);
+    await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+    await expect.poll(g).toBe(1);
+  });
+
+  test('manifesto: a text from the panel fills the page too (measured by the script)', async ({ page }) => {
+    // The page as the panel's Metinler would have it: another text · no sizes for it in the CSS.
+    await page.route('**/en', async (route) => {
+      const res = await route.fetch();
+      const body = (await res.text()).replace(/<p class="mtx" data-mtx>/, '<p class="mtx" data-mtx data-fit>').replace('We are a small studio.', 'We are three people in Istanbul.').replace('One comma.', 'One period.');
+      await route.fulfill({ response: res, body });
+    });
+    // The letters come late: the first measure sees the stand-in face.
+    await page.route('**/*.woff2', async (route) => {
+      await new Promise((r) => setTimeout(r, 1200));
+      await route.continue();
+    });
     await page.goto('/en');
     await toSection(page, 'mf');
-    // Typing starts from an empty suggestion.
-    await expect(page.locator('[data-ch="0"] ins')).toHaveText('small design and engineering studio', { timeout: 12_000 });
-    await page.getByRole('button', { name: 'Reject all' }).click();
-    await expect(page.locator('[data-doc]')).toHaveClass(/m-orig/);
-    await expect(page.locator('[data-docstat]')).toHaveText('All changes rejected');
-    await expect(page.getByRole('button', { name: 'Reject all' })).toHaveAttribute('aria-pressed', 'true');
-    await page.getByRole('button', { name: 'Accept all' }).click();
-    await expect(page.locator('[data-doc]')).toHaveClass(/m-final/);
-    await expect(page.locator('[data-ch="4"] ins')).toHaveText('Live and in the open.');
+    await expect.poll(() => page.locator('[data-big]').evaluate((e) => Number(getComputedStyle(e).getPropertyValue('--g'))), { timeout: 14_000 }).toBe(1);
+    const lines = await page.locator('[data-mtx]').evaluate((t) => {
+      const W = t.getBoundingClientRect();
+      const r = document.createRange();
+      return [...t.querySelectorAll('.ml')].map((l) => {
+        r.selectNodeContents(l.querySelector('.mx') ?? l);
+        const b = r.getBoundingClientRect();
+        return (b.right - W.right) / parseFloat(getComputedStyle(l).fontSize);
+      });
+    });
+    for (const e of lines) expect(Math.abs(e)).toBeLessThan(0.09);
   });
 
   test('services: pick a shape · arrows · inspect', async ({ page }) => {
@@ -430,36 +496,27 @@ test.describe('homepage · phone', () => {
     }
   });
 
-  test('manifesto: the edit plays by itself once the document is on screen · the review bar lives in the document · a choice ends it', async ({ page }) => {
+  test('manifesto: every piece has its own line · the last one grows by itself · nothing sticks out', async ({ page }) => {
     const errors = watchErrors(page);
-    await page.goto('/en');
-    // Rewound while it is still below.
-    await expect(page.locator('[data-ch="0"] ins')).toHaveText('');
-    const paper = page.locator('.mf .paper');
-    await expect(paper.locator('.mtools [data-mode]')).toHaveCount(3);
-    const tall = await paper.evaluate((e) => e.getBoundingClientRect().height);
-    await paper.evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 40));
-    await expect(page.locator('[data-ch="0"] ins')).toHaveText('small design and engineering studio', { timeout: 10_000 });
-    // The document grows as it is typed (it never holds an empty page under the first lines · phase 17h).
-    expect(await paper.evaluate((e) => e.getBoundingClientRect().height)).toBeGreaterThan(tall);
-    await page.getByRole('button', { name: 'Reject all' }).tap();
-    await expect(page.locator('[data-doc]')).toHaveClass(/m-orig/);
-    await expect(page.locator('[data-docstat]')).toHaveText('All changes rejected');
-    // Every change is finished at once (the edit is the visitor's now).
-    await expect(page.locator('[data-ch="4"] ins')).toHaveText('Live and in the open.');
-    await page.getByRole('button', { name: 'Accept all' }).tap();
-    await expect(page.locator('[data-doc]')).toHaveClass(/m-final/);
-    // The comments are a strip the keyboard can scroll too · the page never scrolls sideways.
-    await expect(page.locator('[data-cmts]')).toHaveAttribute('role', 'region');
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+    for (const lang of ['tr', 'en'] as const) {
+      await page.goto(`/${lang}`);
+      const big = page.locator('[data-big]');
+      await big.evaluate((e) => window.scrollTo({ top: e.getBoundingClientRect().top + scrollY - innerHeight / 2, behavior: 'instant' }));
+      await expect.poll(() => big.evaluate((e) => Number(getComputedStyle(e).getPropertyValue('--g'))), { timeout: 8000 }).toBe(1);
+      const lines = await page.locator('[data-mtx] .mp').evaluateAll((ps) => ps.map((p) => ({ size: parseFloat(getComputedStyle(p).fontSize), right: p.getBoundingClientRect().right })));
+      expect(lines.length).toBeGreaterThan(7);
+      expect(lines.map((l) => l.size)).toEqual(lines.map((l) => l.size).sort((a, b) => a - b));
+      expect(lines[0]!.size).toBeGreaterThan(22);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+    }
     expect(errors).toEqual([]);
   });
 
-  test('manifesto: reduced motion keeps the finished edit', async ({ page }) => {
+  test('manifesto: reduced motion keeps the finished text', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/en');
-    await expect(page.locator('[data-ch="0"] ins')).toHaveText('small design and engineering studio');
-    await expect(page.locator('[data-docstat]')).toHaveText('5 suggestions · 3 people');
+    await expect(page.locator('[data-big]')).not.toHaveClass(/wait|live/);
+    expect(await page.locator('.m4 .mp').evaluate((e) => getComputedStyle(e).animationName)).toBe('none');
   });
 
   test('services: chips right over the frame · the frames change by themselves while they show · a tap makes them yours', async ({ page }) => {
@@ -705,8 +762,10 @@ test.describe('homepage · without JavaScript', () => {
     await expect(page.locator('[data-sf]')).toBeHidden();
   });
 
-  test('the manifesto is readable as finished text', async ({ page }) => {
+  test('the manifesto is one finished text', async ({ page }) => {
     await page.goto('/en');
-    await expect(page.locator('[data-ch="1"] ins')).toHaveText('make websites and apps and identities');
+    await expect(page.locator('[data-mtx]')).toContainText('We are a small studio. Design and code share one table.');
+    // The last line stands as wide as the page.
+    expect(await page.locator('[data-big]').evaluate((e) => e.querySelector('.mx')!.getBoundingClientRect().width / e.getBoundingClientRect().width)).toBeGreaterThan(0.98);
   });
 });

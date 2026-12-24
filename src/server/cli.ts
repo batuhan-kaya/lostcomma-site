@@ -10,6 +10,7 @@
  *   media portrait <design|code|motion> <file>    … and make it that teammate's portrait (Studio)
  *   media loop <project no> <mp4> --poster <image> [--webm <file>] [--alt-..]
  *                                                 a ready-made loop (motion work · docs/GORSELLER.md)
+ *   media samples                                 the sample projects' cover photos (keeps covers that are there)
  *   media list                                    every image with its key and size
  *   bookings                                      the next calls (Start)
  *   mail test <address>                           send one message through MAIL_URL now
@@ -36,6 +37,7 @@ import { when } from './mail/messages';
 import { cityOf, localHm } from '../shared/booking';
 import { addDemoCover, addDemoLoop } from './media/demo';
 import { ingestImage, MediaError, mediaDirs } from './media/ingest';
+import { addSampleCovers } from './media/sample-covers';
 import { ingestLoop } from './media/video';
 
 const USAGE = `usage:
@@ -45,6 +47,7 @@ const USAGE = `usage:
   media cover <project no> <file> [--alt-tr "…"] [--alt-en "…"]
   media portrait <design|code|motion> <file> [--alt-tr "…"] [--alt-en "…"]
   media loop <project no> <file.mp4> --poster <image> [--webm <file.webm>] [--alt-tr "…"] [--alt-en "…"]
+  media samples
   media list
   bookings
   mail test <address>
@@ -150,6 +153,9 @@ try {
         console.log(`${video.key}  ${video.width}×${video.height}  ${(video.durationMs / 1000).toFixed(1)} s${video.webm ? '  + webm' : ''}`);
         for (const w of warnings) console.log(`warning: ${w}`);
         console.log(`loop of project ${String(no).padStart(3, '0')}`);
+      } else if (sub === 'samples') {
+        const done = await addSampleCovers(db, dirs);
+        console.log(done.length ? `covers of ${done.map((n) => String(n).padStart(3, '0')).join(' · ')}` : 'every sample project already has a cover');
       } else if (sub === 'list') {
         for (const m of await db.select().from(media).orderBy(desc(media.createdAt))) {
           console.log(`${m.id}\t${m.key}\t${m.width}×${m.height}\t${m.source}\t${m.alt.tr ?? ''} / ${m.alt.en ?? ''}`);

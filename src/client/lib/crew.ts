@@ -46,6 +46,8 @@ export interface Target {
   rest?: boolean;
   /** Follow the point closely as it moves (a drag · a pen · a line being typed): set by aim(). */
   track?: boolean;
+  /** Has hold of the point: moves with it one to one. Set by hold(). */
+  held?: boolean;
 }
 
 export type Scene = (crew: Crew, signal: AbortSignal) => Promise<void>;
@@ -332,6 +334,26 @@ export class Crew {
     const c = this.cursors[name];
     if (c.hidden) return;
     this.send(c, { ...target, track: true });
+  }
+
+  /**
+   * Keep hold of a point that this hand is pulling (a corner that grows by the page's own curve): the
+   * cursor sits on it in the same frame however fast it goes. Call it after every move of the point ·
+   * let go with aim() · home() or go(). The hand is on the point already (go() first).
+   */
+  hold(name: Name, target: Target): void {
+    const c = this.cursors[name];
+    if (c.hidden || !c.placed) return;
+    if (!c.target?.held) this.send(c, { ...target, held: true });
+    const p = this.point(c.target!);
+    if (!p) return;
+    this.grip(c, p);
+    this.render(c);
+  }
+
+  private grip(c: Cursor, p: { x: number; y: number }): void {
+    place(c, p.x, p.y);
+    Object.assign(c, { px: p.x, py: p.y, arrived: true });
   }
 
   /**
@@ -940,6 +962,9 @@ export class Crew {
         c.px = p.x;
         c.py = p.y;
         c.arrived = c.still = true;
+      } else if (c.target.held) {
+        this.grip(c, p);
+        moving = true;
       } else {
         if (c.still && Math.hypot(p.x - c.x, p.y - c.y) > 0.5) {
           // The spot moved under a resting cursor (a scene changed the text · a late image · a fidget).

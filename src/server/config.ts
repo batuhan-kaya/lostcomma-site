@@ -25,6 +25,8 @@ const Env = z.object({
    * Defaults to sample outside production. Never overwrites existing content.
    */
   SEED: z.enum(['none', 'sample', 'demo']).optional(),
+  /** Cover photos for the sample projects (SEED=sample · added after the site is up) · off for tests that time things. */
+  SAMPLE_COVERS: z.enum(['on', 'off']).default('on'),
   /** Briefs one address may send per 10 minutes. */
   BRIEF_LIMIT: z.coerce.number().int().min(1).default(5),
   /** Calls one address may book per hour (Start). */
