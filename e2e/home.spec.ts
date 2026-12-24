@@ -150,6 +150,11 @@ test.describe('homepage · desktop interactions', () => {
       const body = (await res.text()).replace(/<p class="mtx" data-mtx>/, '<p class="mtx" data-mtx data-fit>').replace('We are a small studio.', 'We are three people in Istanbul.').replace('One comma.', 'One period.');
       await route.fulfill({ response: res, body });
     });
+    // The letters come late: the first measure sees the stand-in face.
+    await page.route('**/*.woff2', async (route) => {
+      await new Promise((r) => setTimeout(r, 1200));
+      await route.continue();
+    });
     await page.goto('/en');
     await toSection(page, 'mf');
     await expect.poll(() => page.locator('[data-big]').evaluate((e) => Number(getComputedStyle(e).getPropertyValue('--g'))), { timeout: 14_000 }).toBe(1);

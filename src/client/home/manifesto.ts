@@ -43,6 +43,8 @@ export class Manifesto {
     if (text.hasAttribute('data-fit')) {
       whenNear(text, () => this.fit());
       matchMedia(PHONE).addEventListener('change', () => this.fit());
+      // Measured before the display face arrived (a slow connection): the stand-in's widths are wrong · measure again.
+      document.fonts?.addEventListener('loadingdone', () => this.fit());
     }
     if (reducedMotion() || document.documentElement.classList.contains('still')) {
       this.played = true;
