@@ -47,7 +47,7 @@ describe('the homepage leaves', () => {
     const paths = homeLeaves().map((l) => l.path);
     expect(new Set(paths).size).toBe(paths.length);
     expect(paths).toContain('headline');
-    expect(paths).toContain('manifesto.1.ins');
+    expect(paths).toContain('manifesto');
     expect(paths).toContain('steps.4.text');
     expect(paths.some((p) => !p.startsWith("doing.") && /\.(who|code|size)$/.test(p))).toBe(false);
     for (const lang of ['tr', 'en'] as const) for (const l of homeLeaves(HOME[lang])) expect(leafValue(HOME[lang], l.path), `${lang} ${l.path}`).not.toBe('');

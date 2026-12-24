@@ -61,8 +61,6 @@ export interface Leaf {
   group: string;
   /** One entry per line (words · headline lines). */
   lines?: boolean;
-  /** Spaces at either end matter (the plain text between two manifesto edits). */
-  raw?: boolean;
   hint?: string;
 }
 
@@ -72,14 +70,7 @@ export function homeLeaves(c: HomeContent = HOME.tr): Leaf[] {
     { path: 'headline', label: 'Başlık satırları', group: 'Hero', lines: true, hint: 'Satır başına bir satır. {w} değişen kelimenin kutusu (bir kez). Nokta son satırın sonuna kendiliğinden gelir.' },
     { path: 'words', label: 'Değişen kelimeler', group: 'Hero', lines: true, hint: 'Satır başına bir kelime. İlki sayfa açılınca görünür.' },
   ];
-  c.manifesto.forEach((seg, i) => {
-    if (typeof seg === 'string') out.push({ path: `manifesto.${i}`, label: `Düz metin ${i + 1}`, group: 'Manifesto', raw: true, hint: 'Başındaki ve sonundaki boşluk korunur.' });
-    else {
-      out.push({ path: `manifesto.${i}.del`, label: `Silinen (${seg.who})`, group: 'Manifesto' });
-      out.push({ path: `manifesto.${i}.ins`, label: `Yazılan (${seg.who})`, group: 'Manifesto' });
-    }
-  });
-  c.comments.forEach((cm, i) => out.push({ path: `comments.${i}.text`, label: `Yorum ${i + 1} (${cm.who})`, group: 'Manifesto' }));
+  out.push({ path: 'manifesto', label: 'Manifesto', group: 'Manifesto', lines: true, hint: 'Her satır sayfanın enini doldurur: kısa satır büyük çıkar. Bu yüzden uzun satırla başla ve en kısasıyla bitir. / işareti telefonda satırın bölündüğü yer.' });
   c.services.forEach((_, i) => {
     for (const [k, l] of [['name', 'ad'], ['lab', 'çerçeve etiketi'], ['desc', 'açıklama'], ['dl', 'teslim edilenler'], ['say', 'baloncuk']] as const) out.push({ path: `services.${i}.${k}`, label: `Hizmet ${i + 1} · ${l}`, group: 'Ne yapıyoruz' });
   });
@@ -101,6 +92,9 @@ export function homeLeaves(c: HomeContent = HOME.tr): Leaf[] {
   for (const who of ['design', 'code', 'motion'] as const) out.push({ path: `doing.${who}`, label: `${who} ne yapıyor`, group: 'Header' });
   return out;
 }
+
+/** The paths a homepage override may have. */
+const LEAVES = new Set(homeLeaves().map((l) => l.path));
 
 type Node = Record<string, unknown> | unknown[];
 
@@ -147,6 +141,10 @@ export function leafError(leaf: Leaf, value: string): string | null {
   if (['sentence.name', 'sentence.what', 'sentence.mail', 'sentence.will'].includes(leaf.path) && value.trim() && value.split('{b}').length !== 2) return '{b} tam bir kez geçmeli (boşluğun yeri).';
   if (leaf.path === 'sentence.ideas' && lines.length < 1) return 'En az bir öneri gerekli.';
   if (leaf.path === 'words' && lines.length < 2) return 'En az iki kelime gerekli (ekip birini silip diğerini yazıyor).';
+  if (leaf.path === 'manifesto') {
+    if (lines.length < 3 || lines.length > 6) return 'Üç ile altı satır arası olmalı.';
+    if (lines.some((l) => l.length > 90)) return 'Bir satır en fazla 90 karakter (daha uzunu telefonda okunmaz).';
+  }
   if (leaf.path === 'notes' && lines.length < 1) return 'En az bir not gerekli.';
   if (!leaf.lines && !value.trim()) return null;
   if (value.length > 600) return 'En fazla 600 karakter.';
@@ -170,7 +168,8 @@ export class TextStore {
     };
     for (const l of LANGS) {
       this.t[l] = read(KEYS.t[l]);
-      this.h[l] = read(KEYS.home[l]);
+      // A leaf that is not on the page any more (an earlier manifesto's pieces) is left behind.
+      this.h[l] = Object.fromEntries(Object.entries(read(KEYS.home[l])).filter(([path]) => LEAVES.has(path)));
     }
     this.merged = {};
   }

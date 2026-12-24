@@ -132,7 +132,7 @@ ${saveBar()}
           const name = `${leafName(leaf.path)}_${lang}`;
           if (b[name] === undefined) continue;
           const sent = str(b, name).replace(/\r/g, '');
-          const value = leaf.raw ? sent : leaf.lines ? sent.split('\n').map((s) => s.trim()).filter(Boolean).join('\n') : sent.replace(/\s*\n\s*/g, ' ').trim();
+          const value = leaf.lines ? sent.split('\n').map((s) => s.trim()).filter(Boolean).join('\n') : sent.replace(/\s*\n\s*/g, ' ').trim();
           values[name] = value;
           if (!value.trim()) {
             homeChanges.push({ lang, path: leaf.path, value: '' });

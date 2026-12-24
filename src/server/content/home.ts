@@ -1,14 +1,11 @@
 /**
  * Homepage content per language. Long structured copy lives here instead of the t() catalog
- * because the Turkish and English sentences are built differently (the manifesto edits,
+ * because the Turkish and English sentences are built differently (the manifesto's lines,
  * the brief sentence). UI labels stay in t(). Rendered text is still checked for commas by e2e.
  */
 import type { Lang } from '../i18n';
 
 export type Who = 'design' | 'code' | 'motion';
-
-/** A manifesto segment: plain text or a tracked change (struck text replaced by a suggestion). */
-export type Seg = string | { who: Who; del: string; ins: string };
 
 export interface Service {
   name: string;
@@ -62,8 +59,12 @@ export interface HomeContent {
   headline: string[];
   /** Variable word in the headline. The first one is rendered by the server. */
   words: string[];
-  manifesto: Seg[];
-  comments: { who: Who; text: string }[];
+  /**
+   * 02 · The manifesto: one text set line by line. Every line fills the page from edge to edge so a
+   * shorter line is a bigger one: it starts small and ends big. " / " is where a phone breaks a line.
+   * The sizes of these lines are in home.css (test/manifesto.test.ts measures them from the font).
+   */
+  manifesto: string[];
   services: Service[];
   lab: LabFrame;
   notes: string[];
@@ -89,23 +90,11 @@ const en: HomeContent = {
   headline: ['We design and build', 'websites and apps', 'people {w}'],
   words: ['remember', 'screenshot', 'fall for', 'talk about', 'come back to'],
   manifesto: [
-    'We are a ',
-    { who: 'design', del: 'full-service digital agency', ins: 'small design and engineering studio' },
-    ' in Istanbul. We ',
-    { who: 'code', del: 'leverage cutting-edge solutions to craft seamless digital experiences', ins: 'make websites and apps and identities' },
-    ' that ',
-    { who: 'motion', del: 'drive engagement', ins: 'people actually enjoy' },
-    '. We work ',
-    { who: 'design', del: 'for', ins: 'with' },
-    ' our clients. ',
-    { who: 'code', del: 'Synergy.', ins: 'Live and in the open.' },
-  ],
-  comments: [
-    { who: 'design', text: 'Small is the point.' },
-    { who: 'code', text: 'Nobody has ever leveraged anything.' },
-    { who: 'motion', text: 'Engagement is a metric. Enjoyment is a feeling.' },
-    { who: 'design', text: 'One word. Big difference.' },
-    { who: 'code', text: 'Deleting this felt great.' },
+    'We are a small studio. / Design and code / share one table.',
+    'We make things that / open fast and fade slow.',
+    'We cut the extra / and polish the rest.',
+    'One comma.',
+    'All the / difference.',
   ],
   services: [
     { name: 'Websites', lab: 'Website', size: '1440 × 1350', desc: 'Marketing sites and web apps that load fast and feel alive. Built so your team can edit them after we leave.', dl: 'Strategy · design · development · CMS', code: CODE.web, say: 'nice and wide' },
@@ -159,23 +148,11 @@ const tr: HomeContent = {
   headline: ['{w}', 'web siteleri ve', 'uygulamalar yapıyoruz'],
   words: ['Akılda kalan', 'Konuşulan', 'Paylaşılan', 'Âşık olunan', 'Tekrar açılan'],
   manifesto: [
-    'İstanbul’da ',
-    { who: 'design', del: 'tam hizmet veren bir dijital ajansız', ins: 'küçük bir tasarım ve yazılım stüdyosuyuz' },
-    '. ',
-    { who: 'code', del: 'Son teknoloji çözümlerle kusursuz dijital deneyimler kurguluyoruz', ins: 'Web siteleri ve uygulamalar ve kimlikler yapıyoruz' },
-    ' ve bunlar ',
-    { who: 'motion', del: 'etkileşimi artırıyor', ins: 'insanların gerçekten hoşuna gidiyor' },
-    '. ',
-    { who: 'design', del: 'Müşterilerimiz için', ins: 'Müşterilerimizle birlikte' },
-    ' çalışıyoruz. ',
-    { who: 'code', del: 'Sinerji.', ins: 'Canlı ve herkesin önünde.' },
-  ],
-  comments: [
-    { who: 'design', text: 'Küçük olmak işin özü.' },
-    { who: 'code', text: 'Kusursuz deneyim diye bir şey yok.' },
-    { who: 'motion', text: 'Etkileşim bir metrik. Keyif bir his.' },
-    { who: 'design', text: 'Tek kelime. Koca fark.' },
-    { who: 'code', text: 'Bunu silmek çok iyi geldi.' },
+    'Küçük bir stüdyoyuz. / Tasarım ve kod aynı / masada oturur.',
+    'Hızlı açılan ve yavaş / unutulan işler yaparız.',
+    'Fazlasını siler / kalanı parlatırız.',
+    'Bir virgül.',
+    'Koca fark.',
   ],
   services: [
     { name: 'Web siteleri', lab: 'Web sitesi', size: '1440 × 1350', desc: 'Hızlı açılan ve canlı hissettiren tanıtım siteleri ve web uygulamaları. Biz gittikten sonra ekibin düzenleyebilsin diye kuruluyor.', dl: 'Strateji · tasarım · geliştirme · CMS', code: CODE.web, say: 'geniş ve ferah' },
